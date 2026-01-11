@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📚 Моя библиотека</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(to right, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+        
+        header h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 20px;
+        }
+        
+        .stat-box {
+            background: rgba(255,255,255,0.2);
+            padding: 15px 30px;
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 30px;
+            padding: 40px;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .add-book-form {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #4facfe;
+        }
+        
+        .btn {
+            background: linear-gradient(to right, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(79, 172, 254, 0.3);
+        }
+        
+        .btn-delete {
+            background: linear-gradient(to right, #ff416c, #ff4b2b);
+        }
+        
+        .books-container {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .books-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        
+        .search-box {
+            padding: 10px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            width: 300px;
+        }
+        
+        .book-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 5px solid #4facfe;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+            transition: transform 0.3s;
+        }
+        
+        .book-card:hover {
+            transform: translateX(5px);
+        }
+        
+        .book-title {
+            font-size: 1.3em;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        
+        .book-author {
+            color: #666;
+            margin-bottom: 10px;
+        }
+        
+        .book-meta {
+            display: flex;
+            gap: 15px;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+        }
+        
+        .genre {
+            background: #e3f2fd;
+            color: #1976d2;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.9em;
+        }
+        
+        .year {
+            color: #666;
+        }
+        
+        .book-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .action-btn {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: opacity 0.3s;
+        }
+        
+        .action-btn:hover {
+            opacity: 0.8;
+        }
+        
+        .edit-btn {
+            background: #ffb74d;
+            color: white;
+        }
+        
+        .delete-btn {
+            background: #ef5350;
+            color: white;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 50px;
+            color: #999;
+        }
+        
+        .empty-state img {
+            width: 100px;
+            opacity: 0.5;
+            margin-bottom: 20px;
+        }
+        
+        .filter-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .filter-btn {
+            padding: 8px 15px;
+            background: #f0f0f0;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .filter-btn.active {
+            background: #4facfe;
+            color: white;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            max-width: 500px;
+            width: 90%;
+        }
+        
+        .close-modal {
+            float: right;
+            font-size: 24px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📚 Моя библиотека</h1>
+            <p>Управляйте вашей коллекцией книг</p>
+            <div class="stats">
+                <div class="stat-box">
+                    <div class="stat-number" id="total-books">0</div>
+                    <div class="stat-label">Всего книг</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-number" id="total-authors">0</div>
+                    <div class="stat-label">Авторов</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-number" id="read-books">0</div>
+                    <div class="stat-label">Прочитано</div>
+                </div>
+            </div>
+        </header>
+        
+        <div class="main-content">
+            <div class="add-book-form">
+                <h2>➕ Добавить книгу</h2>
+                <form id="book-form">
+                    <div class="form-group">
+                        <label for="title">Название книги</label>
+                        <input type="text" id="title" placeholder="Введите название" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="author">Автор</label>
+                        <input type="text" id="author" placeholder="Введите автора" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="genre">Жанр</label>
+                        <select id="genre">
+                            <option value="Роман">Роман</option>
+                            <option value="Фантастика">Фантастика</option>
+                            <option value="Детектив">Детектив</option>
+                            <option value="Фэнтези">Фэнтези</option>
+                            <option value="Научная литература">Научная литература</option>
+                            <option value="Поэзия">Поэзия</option>
+                            <option value="Драма">Драма</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="year">Год издания</label>
+                        <input type="number" id="year" placeholder="Год" min="1000" max="2024" value="2024">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="read"> Прочитана
+                        </label>
+                    </div>
+                    
+                    <button type="submit" class="btn">
+                        <span>📖 Добавить книгу</span>
+                    </button>
+                </form>
+            </div>
+            
+            <div class="books-container">
+                <div class="books-header">
+                    <h2>📖 Мои книги</h2>
+                    <input type="text" class="search-box" id="search" placeholder="Поиск книг...">
+                </div>
+                
+                <div class="filter-buttons">
+                    <button class="filter-btn active" data-filter="all">Все</button>
+                    <button class="filter-btn" data-filter="read">Прочитанные</button>
+                    <button class="filter-btn" data-filter="unread">Не прочитанные</button>
+                    <button class="filter-btn" data-filter="recent">За последний год</button>
+                </div>
+                
+                <div id="books-list">
+                    <!-- Книги будут здесь -->
+                    <div class="empty-state">
+                        <div>📚</div>
+                        <h3>Библиотека пуста</h3>
+                        <p>Добавьте свою первую книгу!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Модальное окно для редактирования -->
+    <div class="modal" id="edit-modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal()">×</span>
+            <h2>✏️ Редактировать книгу</h2>
+            <form id="edit-form">
+                <input type="hidden" id="edit-id">
+                <div class="form-group">
+                    <label for="edit-title">Название</label>
+                    <input type="text" id="edit-title" required>
+                </div>
+                <div class="form-group">
+                    <label for="edit-author">Автор</label>
+                    <input type="text" id="edit-author" required>
+                </div>
+                <div class="form-group">
+                    <label for="edit-genre">Жанр</label>
+                    <select id="edit-genre"></select>
+                </div>
+                <div class="form-group">
+                    <label for="edit-year">Год</label>
+                    <input type="number" id="edit-year">
+                </div>
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="edit-read"> Прочитана
+                    </label>
+                </div>
+                <button type="submit" class="btn">💾 Сохранить изменения</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // 📚 ДАННЫЕ КНИГ (вместо API)
+        let books = JSON.parse(localStorage.getItem('library_books')) || [
+            {
+                id: 1,
+                title: "Мастер и Маргарита",
+                author: "Михаил Булгаков",
+                genre: "Роман",
+                year: 1966,
+                read: true,
+                addedDate: "2024-01-01"
+            },
+            {
+                id: 2,
+                title: "Преступление и наказание",
+                author: "Федор Достоевский",
+                genre: "Роман",
+                year: 1866,
+                read: false,
+                addedDate: "2024-01-02"
+            },
+            {
+                id: 3,
+                title: "1984",
+                author: "Джордж Оруэлл",
+                genre: "Фантастика",
+                year: 1949,
+                read: true,
+                addedDate: "2024-01-03"
+            }
+        ];
+        
+        // 💾 СОХРАНЕНИЕ В LOCALSTORAGE
+        function saveBooks() {
+            localStorage.setItem('library_books', JSON.stringify(books));
+            updateStats();
+            renderBooks();
+        }
+        
+        // 📊 ОБНОВЛЕНИЕ СТАТИСТИКИ
+        function updateStats() {
+            const totalBooks = books.length;
+            const authors = [...new Set(books.map(b => b.author))].length;
+            const readBooks = books.filter(b => b.read).length;
+            
+            document.getElementById('total-books').textContent = totalBooks;
+            document.getElementById('total-authors').textContent = authors;
+            document.getElementById('read-books').textContent = readBooks;
+        }
+        
+        // 🎨 ОТРИСОВКА КНИГ
+        function renderBooks(filter = 'all', search = '') {
+            const booksList = document.getElementById('books-list');
+            
+            let filteredBooks = books;
+            
+            // Применяем фильтр
+            if (filter === 'read') {
+                filteredBooks = books.filter(b => b.read);
+            } else if (filter === 'unread') {
+                filteredBooks = books.filter(b => !b.read);
+            } else if (filter === 'recent') {
+                const currentYear = new Date().getFullYear();
+                filteredBooks = books.filter(b => currentYear - b.year <= 1);
+            }
+            
+            // Применяем поиск
+            if (search) {
+                const searchLower = search.toLowerCase();
+                filteredBooks = filteredBooks.filter(b => 
+                    b.title.toLowerCase().includes(searchLower) ||
+                    b.author.toLowerCase().includes(searchLower) ||
+                    b.genre.toLowerCase().includes(searchLower)
+                );
+            }
+            
+            if (filteredBooks.length === 0) {
+                booksList.innerHTML = `
+                    <div class="empty-state">
+                        <div>🔍</div>
+                        <h3>Книги не найдены</h3>
+                        <p>Попробуйте другой запрос</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            let html = '';
+            filteredBooks.forEach(book => {
+                html += `
+                    <div class="book-card" data-id="${book.id}">
+                        <div class="book-title">${book.title}</div>
+                        <div class="book-author">👤 ${book.author}</div>
+                        <div class="book-meta">
+                            <span class="genre">${book.genre}</span>
+                            <span class="year">📅 ${book.year} год</span>
+                            <span class="status">${book.read ? '✅ Прочитана' : '📖 К прочтению'}</span>
+                        </div>
+                        <div class="book-actions">
+                            <button class="action-btn edit-btn" onclick="editBook(${book.id})">
+                                ✏️ Редактировать
+                            </button>
+                            <button class="action-btn delete-btn" onclick="deleteBook(${book.id})">
+                                🗑️ Удалить
+                            </button>
+                            <button class="action-btn ${book.read ? 'btn-delete' : 'btn'}" 
+                                    onclick="toggleRead(${book.id})">
+                                ${book.read ? '🙈 Не прочитана' : '✅ Прочитана'}
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            booksList.innerHTML = html;
+        }
+        
+        // ➕ ДОБАВЛЕНИЕ КНИГИ
+        document.getElementById('book-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const newBook = {
+                id: books.length > 0 ? Math.max(...books.map(b => b.id)) + 1 : 1,
+                title: document.getElementById('title').value,
+                author: document.getElementById('author').value,
+                genre: document.getElementById('genre').value,
+                year: parseInt(document.getElementById('year').value),
+                read: document.getElementById('read').checked,
+                addedDate: new Date().toISOString().split('T')[0]
+            };
+            
+            books.push(newBook);
+            saveBooks();
+            
+            // Сброс формы
+            this.reset();
+            document.getElementById('year').value = new Date().getFullYear();
+            
+            // Анимация успеха
+            const btn = this.querySelector('.btn');
+            btn.innerHTML = '<span>✅ Добавлено!</span>';
+            setTimeout(() => {
+                btn.innerHTML = '<span>📖 Добавить книгу</span>';
+            }, 2000);
+        });
+        
+        // 🗑️ УДАЛЕНИЕ КНИГИ
+        function deleteBook(id) {
+            if (confirm('Удалить эту книгу?')) {
+                books = books.filter(book => book.id !== id);
+                saveBooks();
+            }
+        }
+        
+        // ✅ ПЕРЕКЛЮЧЕНИЕ СТАТУСА ПРОЧТЕНИЯ
+        function toggleRead(id) {
+            const book = books.find(b => b.id === id);
+            if (book) {
+                book.read = !book.read;
+                saveBooks();
+            }
+        }
+        
+        // ✏️ РЕДАКТИРОВАНИЕ КНИГИ
+        function editBook(id) {
+            const book = books.find(b => b.id === id);
+            if (!book) return;
+            
+            // Заполняем форму редактирования
+            document.getElementById('edit-id').value = book.id;
+            document.getElementById('edit-title').value = book.title;
+            document.getElementById('edit-author').value = book.author;
+            document.getElementById('edit-year').value = book.year;
+            document.getElementById('edit-read').checked = book.read;
+            
+            // Заполняем жанры
+            const genreSelect = document.getElementById('edit-genre');
+            const genres = ['Роман', 'Фантастика', 'Детектив', 'Фэнтези', 'Научная литература', 'Поэзия', 'Драма'];
+            genreSelect.innerHTML = genres.map(g => 
+                `<option value="${g}" ${g === book.genre ? 'selected' : ''}>${g}</option>`
+            ).join('');
+            
+            // Показываем модальное окно
+            document.getElementById('edit-modal').style.display = 'flex';
+        }
+        
+        // 💾 СОХРАНЕНИЕ РЕДАКТИРОВАНИЯ
+        document.getElementById('edit-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const id = parseInt(document.getElementById('edit-id').value);
+            const book = books.find(b => b.id === id);
+            
+            if (book) {
+                book.title = document.getElementById('edit-title').value;
+                book.author = document.getElementById('edit-author').value;
+                book.genre = document.getElementById('edit-genre').value;
+                book.year = parseInt(document.getElementById('edit-year').value);
+                book.read = document.getElementById('edit-read').checked;
+                
+                saveBooks();
+                closeModal();
+            }
+        });
+        
+        // ❌ ЗАКРЫТИЕ МОДАЛЬНОГО ОКНА
+        function closeModal() {
+            document.getElementById('edit-modal').style.display = 'none';
+        }
+        
+        // 🔍 ПОИСК КНИГ
+        document.getElementById('search').addEventListener('input', function(e) {
+            const filter = document.querySelector('.filter-btn.active').dataset.filter;
+            renderBooks(filter, e.target.value);
+        });
+        
+        // 🎯 ФИЛЬТРАЦИЯ КНИГ
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                renderBooks(this.dataset.filter, document.getElementById('search').value);
+            });
+        });
+        
+        // 🚀 ИНИЦИАЛИЗАЦИЯ ПРИ ЗАГРУЗКЕ
+        function init() {
+            updateStats();
+            renderBooks();
+            
+            // Закрытие модального окна при клике вне его
+            document.getElementById('edit-modal').addEventListener('click', function(e) {
+                if (e.target === this) closeModal();
+            });
+            
+            // Закрытие модального окна по Escape
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') closeModal();
+            });
+            
+            console.log('📚 Библиотека загружена! Книг:', books.length);
+        }
+        
+        // Запускаем при загрузке страницы
+        window.onload = init;
+    </script>
+</body>
+</html>
